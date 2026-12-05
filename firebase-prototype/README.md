@@ -42,3 +42,21 @@ Boot two disposable Android emulators, then run these commands from the reposito
 ```
 
 The instrumentation test uses the emulator host alias `10.0.2.2` and a named Firebase app with the demo project ID. The regular app still opens Room. The Owner creates a two-room booking, the Manager sees a conflict and cancels one room, and the Owner reads the change and rebooks the released room. The final step sends a request to an unused port and verifies that there is no confirmed booking. Restart the demo for a clean fixture before repeating the script, or use a nonoverlapping `-StartDay`.
+
+## Hosted staging
+
+Use a separate Spark project with a project ID matching `guesthouse-booking-stg-xxx` (three to eight lowercase letters or digits after the prefix). Enable email/password test accounts and Firestore in that project. Apply `trusted-firestore.rules` to staging only. Seed the staging property, room inventory, and memberships for the test UIDs through trusted console access. Use synthetic bookings.
+
+Create a Node web service on Render Free with these settings.
+
+| Setting | Value |
+|---|---|
+| Root directory | `firebase-prototype` |
+| Build command | `npm ci --omit=dev` |
+| Start command | `npm start` |
+| Health check path | `/healthz` |
+| Firebase project setting | `BOOKING_STAGING_PROJECT_ID` |
+
+The staging server uses Application Default Credentials. Use a dedicated identity with Firestore data access scoped to the staging project. If using a service-account key for this pilot, upload it as a Render secret file and set `GOOGLE_APPLICATION_CREDENTIALS` to its runtime path under `/etc/secrets/`. Keep credential files out of Git and Android. [Render secret files](https://render.com/docs/configure-environment-variables) · [Firestore IAM](https://docs.cloud.google.com/firestore/native/docs/security/iam)
+
+An HTTPS response from `/healthz` verifies that the service started. Actual readiness requires a booking request authenticated with a staging Firebase ID token. Verify authorized and unauthorized requests, then measure the first booking request after the service idles. Replay the same command and request ID and confirm that only one booking was created. Finally, confirm a create and partial cancellation from separate networks before using the API in the regular Android app. [Render Free behavior](https://render.com/docs/free)

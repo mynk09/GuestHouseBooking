@@ -1,5 +1,11 @@
 # Firebase shared bookings handoff
 
+## Hosted access decision
+
+The Owner and Manager need to confirm bookings from different networks. A hosted HTTPS API is the chosen direction. The first candidate is Render Free using a separate Firebase Spark project and fake bookings. The Firebase staging project is `guesthouse-booking-stg-mynks`. The Render service is pending. See the [staging settings and checks](../firebase-prototype/README.md#hosted-staging).
+
+The staging default Firestore database is Standard in `nam5`. Firebase selected that location when the rules deploy created the database. The trusted rules are live in staging. Account setup, room and membership fixtures, host credentials, and hosted verification remain pending. Staging latency measurements will reflect the staging database region.
+
 ## Revised booking design
 
 The group booking model now has a separate [trusted-backend emulator prototype](../firebase-prototype/README.md#trusted-backend-prototype). One booking reference covers any selection of active rooms, up to the whole property, for up to 31 nights. Staff can add rooms, cancel selected rooms, and adjust guest counts within room capacity. A failed change leaves the existing booking intact. Android still uses Room. No production rules or data have been deployed.

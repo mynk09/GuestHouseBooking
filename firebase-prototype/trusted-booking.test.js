@@ -156,6 +156,9 @@ test('the HTTP API accepts a Firebase bearer token and exposes conflict and tran
     body
   });
   try {
+    const health = await fetch(`${base}/healthz`);
+    assert.equal(health.status, 200);
+    assert.deepEqual(await health.json(), { status: 'ok' });
     assert.equal((await fetch(`${base}/booking-changes`)).status, 405);
     assert.equal((await send(JSON.stringify(data), 'invalid-token')).status, 401);
     assert.equal((await send('{')).status, 400);

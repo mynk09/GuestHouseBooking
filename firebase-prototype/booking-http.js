@@ -14,6 +14,7 @@ export function bookingHttpServer(changeBooking) {
       res.end(JSON.stringify(body));
     }
 
+    if (req.url === '/healthz' && req.method === 'GET') return reply(200, { status: 'ok' });
     if (req.url !== '/booking-changes') return reply(404, { error: 'not-found' });
     if (req.method !== 'POST') {
       res.setHeader('Allow', 'POST');
